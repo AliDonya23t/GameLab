@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-31T20:40:00+03:30",
+  "site": {
+    "name": "آزمایشگاه بازی‌های رایانه‌ای",
+    "englishName": "COMPUTER GAMES LAB — CUIR",
+    "university": "دانشگاه جامع انقلاب اسلامی",
+    "faculty": "پژوهش، طراحی و مهندسی بازی‌های رایانه‌ای",
+    "logo": "",
+    "footerNote": "آزمایشگاه بازی‌های رایانه‌ای | دانشگاه جامع انقلاب اسلامی",
+    "statusLabel": "در حال راه‌اندازی"
+  },
+  "sections": {
+    "overview": true,
+    "games": true,
+    "publications": true,
+    "events": true,
+    "news": true,
+    "people": true,
+    "equipment": true,
+    "contact": true
+  },
+  "overview": {
+    "badge": "دانشگاه جامع انقلاب اسلامی",
+    "headline": "آزمایشگاه بازی‌های رایانه‌ای",
+    "lead": "بستر پژوهش کاربردی، طراحی تجربی، پلی‌تست علمی و مهندسی بازی‌های رایانه‌ای.",
+    "description": "آزمایشگاه بازی‌های رایانه‌ای دانشگاه جامع انقلاب اسلامی با رویکردی میان‌رشته‌ای، فضایی برای پژوهش در فناوری‌های بازی، ساخت نمونه‌های اولیه، برگزاری کارگاه‌ها و جلسات پلی‌تست علمی فراهم می‌آورد.",
+    "heroImage": "",
+    "heroCaption": "",
+    "pillars": []
+  },
+  "games": [],
+  "publications": [],
+  "events": [],
+  "news": [],
+  "people": {
+    "resident": [],
+    "visiting": [],
+    "students": [],
+    "alumni": []
+  },
+  "equipment": [],
+  "contact": {
+    "address": "تهران، دانشگاه جامع انقلاب اسلامی",
+    "phone": "",
+    "extension": "",
+    "hours": "",
+    "email": "",
+    "socials": [],
+    "formEnabledShell": true,
+    "formNotice": "فرم ارسال آنلاین پیام در نسخه‌ی بعدی سامانه به پنل مدیریت متصل خواهد شد. در حال حاضر می‌توانید از طریق اطلاعات تماس همین بخش با آزمایشگاه در ارتباط باشید."
+  }
+}

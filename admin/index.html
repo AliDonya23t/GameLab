@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>پنل مدیریت | آزمایشگاه بازی‌های رایانه‌ای</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121417'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%23E8451E'/%3E%3Crect x='17' y='6' width='9' height='9' fill='%23F9F8F5'/%3E%3Crect x='6' y='17' width='9' height='9' fill='%23F9F8F5' opacity='0.45'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E8451E' opacity='0.35'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../site/css/fonts.css">
+  <link rel="stylesheet" href="./css/admin.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('gamelab_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- صفحه‌ی ورود با توکن گیت‌هاب -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="14" height="14" fill="var(--accent)"/>
+            <rect x="20" y="2" width="14" height="14" stroke="currentColor" stroke-width="2"/>
+            <rect x="2" y="20" width="14" height="14" stroke="currentColor" stroke-width="2" opacity="0.45"/>
+            <rect x="20" y="20" width="14" height="14" fill="currentColor"/>
+          </svg>
+          <div>
+            <h1>پنل مدیریت آزمایشگاه بازی‌های رایانه‌ای</h1>
+            <p>انتشار مستقیم محتوا و تصاویر روی GitHub Pages</p>
+          </div>
+        </div>
+        <a href="../index.html" class="btn btn--outline btn--sm">مشاهده سایت</a>
+      </div>
+
+      <div class="auth-help">
+        <strong>راهنمای سریع ورود (برای شما یا همکار / Collaborator):</strong>
+        <ol>
+          <li>در گیت‌هاب از مسیر <bdi dir="ltr">Settings → Developer settings → Personal access tokens → Fine-grained tokens</bdi> یک توکن جدید بسازید.</li>
+          <li>در بخش <bdi dir="ltr">Repository access</bdi> فقط مخزن <bdi dir="ltr">GameLab</bdi> را انتخاب کنید.</li>
+          <li>در بخش <bdi dir="ltr">Repository permissions</bdi> مجوز <bdi dir="ltr">Contents</bdi> را روی <bdi dir="ltr">Read and write</bdi> بگذارید.</li>
+        </ol>
+      </div>
+
+      <div id="authError" class="alert-err" hidden></div>
+
+      <form id="loginForm" class="form-grid">
+        <div class="form-grid form-grid--2">
+          <div class="field">
+            <label for="repoOwner">نام کاربری گیت‌هاب (Owner)</label>
+            <input id="repoOwner" type="text" class="input mono" dir="ltr" required>
+          </div>
+          <div class="field">
+            <label for="repoName">نام مخزن (Repository)</label>
+            <input id="repoName" type="text" class="input mono" dir="ltr" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="repoBranch">شاخه‌ی انتشار (Branch)</label>
+          <input id="repoBranch" type="text" class="input mono" dir="ltr" value="main" required>
+        </div>
+
+        <div class="field">
+          <label for="patToken">توکن دسترسی گیت‌هاب (Fine-grained PAT)</label>
+          <input id="patToken" type="password" class="input mono" dir="ltr" autocomplete="off" placeholder="github_pat_..." required>
+          <span class="field__hint">توکن فقط در مرورگر همین دستگاه نگهداری می‌شود و هرگز روی مخزن ارسال نمی‌گردد.</span>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="rememberToken" type="checkbox" checked>
+          <span>توکن روی همین مرورگر ذخیره بماند (در صورت خاموش بودن، با بستن مرورگر پاک می‌شود)</span>
+        </label>
+
+        <button type="submit" id="loginBtn" class="btn btn--primary">ورود و اتصال به مخزن گیت‌هاب</button>
+      </form>
+
+      <div class="auth-divider">یا برای آزمایش قبل از ساخت توکن</div>
+
+      <button type="button" id="demoModeBtn" class="btn btn--outline" style="width:100%;">
+        ورود در حالت آزمایشی لوکال (پیش‌نمایش و ویرایش بدون انتشار روی گیت‌هاب)
+      </button>
+    </div>
+  </section>
+
+  <!-- فضای اصلی پنل مدیریت -->
+  <div id="adminApp" class="admin-app" hidden>
+    <header class="topbar">
+      <div class="topbar__start">
+        <span class="topbar__title">پنل مدیریت آزمایشگاه</span>
+        <span id="repoBadge" class="mono" dir="ltr" style="color:var(--ink-muted);"></span>
+        <span id="syncPill" class="status-pill status-pill--saved">همگام با گیت‌هاب</span>
+      </div>
+
+      <div class="topbar__end">
+        <button type="button" id="syncCheckBtn" class="btn btn--outline btn--sm" title="بررسی آخرین تغییرات گیت‌هاب">بررسی همگام‌سازی</button>
+        <button type="button" id="previewBtn" class="btn btn--outline btn--sm">پیش‌نمایش زنده</button>
+        <button type="button" id="publishBtn" class="btn btn--primary btn--sm">انتشار روی گیت‌هاب</button>
+        <a id="liveSiteLink" href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">سایت اصلی</a>
+        <button type="button" id="adminThemeToggle" class="btn btn--outline btn--sm" title="تغییر حالت شب و روز">تم شب/روز</button>
+        <button type="button" id="logoutBtn" class="btn btn--danger btn--sm">خروج</button>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <aside class="sidebar" id="sidebarNav" aria-label="بخش‌های پنل مدیریت"></aside>
+
+      <main class="workspace">
+        <!-- هشدار تداخل هم‌زمان با همکار -->
+        <div id="conflictBanner" class="conflict-banner" hidden>
+          <div class="conflict-banner__text">
+            <strong>هشدار تداخل هم‌زمان:</strong> نسخه‌ی جدیدتری از محتوای سایت روی گیت‌هاب منتشر شده است (احتمالاً همکار شما تغییری ثبت کرده است). پیش از انتشار، توصیه می‌شود ابتدا آخرین نسخه را دریافت کنید تا تغییرات همکار بازنویسی نشود.
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="pullRemoteBtn" class="btn btn--primary btn--sm">دریافت آخرین نسخه از گیت‌هاب</button>
+            <button type="button" id="dismissConflictBtn" class="btn btn--outline btn--sm">بستن هشدار</button>
+          </div>
+        </div>
+
+        <div id="panelMount"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- مودال افزودن / ویرایش آیتم -->
+  <div id="editorModal" class="modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-editor></div>
+    <div class="modal__panel">
+      <div class="modal__head">
+        <h3 id="editorModalTitle">ویرایش آیتم</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-close-editor>بستن</button>
+      </div>
+      <div class="modal__body" id="editorModalBody"></div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--outline" data-close-editor>انصراف</button>
+        <button type="button" id="editorModalSave" class="btn btn--primary">ذخیره در پیش‌نویس</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال تأیید انتشار روی گیت‌هاب -->
+  <div id="publishModal" class="modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-publish></div>
+    <div class="modal__panel" style="max-width:540px;">
+      <div class="modal__head">
+        <h3>انتشار تغییرات روی گیت‌هاب</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-close-publish>بستن</button>
+      </div>
+      <div class="modal__body">
+        <div id="publishSummary" class="card" style="margin-block-end:1rem; background:var(--bg);"></div>
+        <div id="publishConflictBox" class="alert-err" hidden></div>
+        <div class="field">
+          <label for="commitMsgInput">توضیح کوتاه این تغییر (پیام کامیت در تاریخچه)</label>
+          <input id="commitMsgInput" type="text" class="input" value="به‌روزرسانی محتوای سایت آزمایشگاه از پنل مدیریت">
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--outline" data-close-publish>انصراف</button>
+        <button type="button" id="publishForceBtn" class="btn btn--danger" hidden>بازنویسی آگاهانه با نسخه‌ی من</button>
+        <button type="button" id="publishConfirmBtn" class="btn btn--primary">تأیید و انتشار روی گیت‌هاب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- اعلان کوتاه -->
+  <div id="adminToast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
