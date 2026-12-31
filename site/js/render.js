@@ -132,14 +132,6 @@ export function renderOverview(content, pendingUploads) {
         <span class="hero-glass-card__title">شاخص‌های کلان آزمایشگاه</span>
         <span class="hero-status-chip">${escapeHtml(content.site.statusLabel || 'فعال')}</span>
       </div>
-      ${
-        heroUrl
-          ? `<div class="hero-glass-card__photo">
-               <img src="${escapeHtml(heroUrl)}" alt="${escapeHtml(ov.heroCaption || ov.headline)}">
-             </div>
-             ${ov.heroCaption ? `<div class="hero-glass-card__caption">${escapeHtml(ov.heroCaption)}</div>` : ''}`
-          : ''
-      }
       <div class="hero-stats-grid">
         <div class="hero-stat-box">
           <span class="hero-stat-box__val hero-stat-box__val--sky">${toPersianDigits(content.games.length)}</span>
@@ -158,15 +150,11 @@ export function renderOverview(content, pendingUploads) {
           <span class="hero-stat-box__label">اعضای آزمایشگاه</span>
         </div>
       </div>
-      ${
-        !heroUrl
-          ? `<div class="hero-pillars-preview">
-               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>پژوهش کاربردی و توسعه‌ی فناوری‌های بازی (R&amp;D)</span></div>
-               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>نمونه‌سازی تعاملی، پلی‌تست علمی و ارزیابی تجربه‌ی بازیکن</span></div>
-               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>برگزاری کارگاه‌های تخصصی، سمینارها و رویدادهای گیم‌جم</span></div>
-             </div>`
-          : ''
-      }
+      <div class="hero-pillars-preview">
+        <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>پژوهش کاربردی و توسعه‌ی فناوری‌های بازی (R&amp;D)</span></div>
+        <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>نمونه‌سازی تعاملی، پلی‌تست علمی و ارزیابی تجربه‌ی بازیکن</span></div>
+        <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>برگزاری کارگاه‌های تخصصی، سمینارها و رویدادهای گیم‌جم</span></div>
+      </div>
     </div>
   `;
 
@@ -211,8 +199,8 @@ export function renderOverview(content, pendingUploads) {
       : '';
 
   mount.innerHTML = `
-    <div class="hero-banner">
-      ${heroUrl ? `<img class="hero-banner__bg-img" src="${escapeHtml(heroUrl)}" alt="" aria-hidden="true">` : ''}
+    <div class="hero-banner${heroUrl ? ' hero-banner--has-bg' : ''}">
+      ${heroUrl ? `<img class="hero-banner__bg-img" src="${escapeHtml(heroUrl)}" alt="${escapeHtml(ov.heroCaption || ov.headline)}"><div class="hero-banner__scrim" aria-hidden="true"></div>` : ''}
       <div class="container hero-banner__inner">
         <div class="hero-grid">
           <div>
@@ -227,6 +215,7 @@ export function renderOverview(content, pendingUploads) {
               ${content.sections.games !== false ? `<a href="#games" class="btn btn--hero-primary">ویترین بازی‌ها و پروژه‌ها</a>` : ''}
               ${content.sections.contact !== false ? `<a href="#contact" class="btn btn--hero-outline">ارتباط با آزمایشگاه</a>` : ''}
             </div>
+            ${heroUrl && ov.heroCaption ? `<div class="hero-banner__caption">${escapeHtml(ov.heroCaption)}</div>` : ''}
           </div>
           <div>
             ${glassCardHtml}
