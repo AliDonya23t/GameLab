@@ -12,6 +12,17 @@ import {
   getInitials,
 } from './schema.js';
 
+const SECTION_ICONS = {
+  games: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>`,
+  publications: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>`,
+  events: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 18h6"/></svg>`,
+  news: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h5"/></svg>`,
+  people: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  equipment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+  contact: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  pillars: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+};
+
 function statusTagClass(status) {
   if (!status) return 'tag--muted';
   if (['فعال', 'منتشرشده', 'ثبت‌نام باز'].includes(status)) return 'tag--ok';
@@ -22,25 +33,34 @@ function statusTagClass(status) {
 }
 
 function renderSectionHeader(metaKey, subtitle, rightHtml = '') {
-  const meta = SECTION_META.find((s) => s.key === metaKey) || { index: '00', en: '', label: '' };
+  const meta = SECTION_META.find((s) => s.key === metaKey) || { en: '', label: '' };
+  const icon = SECTION_ICONS[metaKey] || SECTION_ICONS.pillars;
   return `
     <div class="section-header">
-      <div class="section-header__titles">
-        <span class="section-index" dir="ltr">${escapeHtml(meta.index)} / ${escapeHtml(meta.en)}</span>
-        <h2 class="section-title">${escapeHtml(meta.label)}</h2>
-        ${subtitle ? `<p class="section-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+      <div class="section-header__start">
+        <div class="section-icon">${icon}</div>
+        <div class="section-header__titles">
+          <div class="section-title-row">
+            <h2 class="section-title">${escapeHtml(meta.label)}</h2>
+            <span class="section-en-tag" dir="ltr">${escapeHtml(meta.en)}</span>
+          </div>
+          ${subtitle ? `<p class="section-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+        </div>
       </div>
       ${rightHtml ? `<div>${rightHtml}</div>` : ''}
     </div>
   `;
 }
 
-function renderEmptyState(code, title, desc) {
+function renderEmptyState(iconKey, title, desc) {
+  const icon = SECTION_ICONS[iconKey] || SECTION_ICONS.pillars;
   return `
     <div class="empty-state">
-      <span class="empty-state__code" dir="ltr">${escapeHtml(code)}</span>
-      <h3 class="empty-state__title">${escapeHtml(title)}</h3>
-      <p class="empty-state__desc">${escapeHtml(desc)}</p>
+      <div class="empty-state__icon">${icon}</div>
+      <div class="empty-state__content">
+        <h3 class="empty-state__title">${escapeHtml(title)}</h3>
+        <p class="empty-state__desc">${escapeHtml(desc)}</p>
+      </div>
     </div>
   `;
 }
@@ -66,16 +86,15 @@ export function renderHeaderAndFooter(content, pendingUploads) {
     } else {
       brandMark.innerHTML = `
         <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="14" height="14" fill="var(--accent)"/>
-          <rect x="20" y="2" width="14" height="14" stroke="currentColor" stroke-width="2"/>
-          <rect x="2" y="20" width="14" height="14" stroke="currentColor" stroke-width="2" opacity="0.45"/>
-          <rect x="20" y="20" width="14" height="14" fill="currentColor"/>
+          <rect x="2" y="2" width="14" height="14" rx="3" fill="#38BDF8"/>
+          <rect x="20" y="2" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="2"/>
+          <rect x="2" y="20" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2"/>
+          <rect x="20" y="20" width="14" height="14" rx="3" fill="#14B8A6"/>
         </svg>
       `;
     }
   }
 
-  // ساخت منوی دسکتاپ و موبایل فقط بر اساس بخش‌های فعال
   const visibleSections = SECTION_META.filter((s) => content.sections[s.key] !== false);
   const navHtml = visibleSections
     .map((s, i) => `<a href="#${s.key}" class="nav-link${i === 0 ? ' is-active' : ''}" data-nav-target="${s.key}">${escapeHtml(s.label)}</a>`)
@@ -86,7 +105,6 @@ export function renderHeaderAndFooter(content, pendingUploads) {
   if (desktopNav) desktopNav.innerHTML = navHtml;
   if (mobileNav) mobileNav.innerHTML = navHtml;
 
-  // اعمال نمایش یا مخفی‌سازی هر بخش در صفحه
   SECTION_META.forEach((s) => {
     const el = document.querySelector(`[data-section="${s.key}"]`);
     if (el) {
@@ -108,140 +126,114 @@ export function renderOverview(content, pendingUploads) {
     content.people.students.length +
     content.people.alumni.length;
 
-  const hasAnyStats =
-    content.games.length > 0 ||
-    content.publications.length > 0 ||
-    content.events.length > 0 ||
-    totalPeople > 0;
-
-  const metricsHtml = hasAnyStats
-    ? `
-      <div class="hero-metrics">
-        <div class="metric-item">
-          <span class="metric-item__val metric-item__val--accent">${toPersianDigits(content.games.length)}</span>
-          <span class="metric-item__label">بازی و ابزار</span>
+  const glassCardHtml = `
+    <div class="hero-glass-card">
+      <div class="hero-glass-card__head">
+        <span class="hero-glass-card__title">شاخص‌های کلان آزمایشگاه</span>
+        <span class="hero-status-chip">${escapeHtml(content.site.statusLabel || 'فعال')}</span>
+      </div>
+      ${
+        heroUrl
+          ? `<div class="hero-glass-card__photo">
+               <img src="${escapeHtml(heroUrl)}" alt="${escapeHtml(ov.heroCaption || ov.headline)}">
+             </div>
+             ${ov.heroCaption ? `<div class="hero-glass-card__caption">${escapeHtml(ov.heroCaption)}</div>` : ''}`
+          : ''
+      }
+      <div class="hero-stats-grid">
+        <div class="hero-stat-box">
+          <span class="hero-stat-box__val hero-stat-box__val--sky">${toPersianDigits(content.games.length)}</span>
+          <span class="hero-stat-box__label">بازی و نمونه‌ی اولیه</span>
         </div>
-        <div class="metric-item">
-          <span class="metric-item__val">${toPersianDigits(content.publications.length)}</span>
-          <span class="metric-item__label">انتشارات علمی</span>
+        <div class="hero-stat-box">
+          <span class="hero-stat-box__val">${toPersianDigits(content.publications.length)}</span>
+          <span class="hero-stat-box__label">انتشارات علمی</span>
         </div>
-        <div class="metric-item">
-          <span class="metric-item__val">${toPersianDigits(content.events.length)}</span>
-          <span class="metric-item__label">کارگاه و رویداد</span>
+        <div class="hero-stat-box">
+          <span class="hero-stat-box__val">${toPersianDigits(content.events.length)}</span>
+          <span class="hero-stat-box__label">کارگاه و رویداد</span>
         </div>
-        <div class="metric-item">
-          <span class="metric-item__val">${toPersianDigits(totalPeople)}</span>
-          <span class="metric-item__label">اعضای آزمایشگاه</span>
+        <div class="hero-stat-box">
+          <span class="hero-stat-box__val">${toPersianDigits(totalPeople)}</span>
+          <span class="hero-stat-box__label">اعضای آزمایشگاه</span>
         </div>
       </div>
-    `
-    : `
-      <div class="hero-metrics">
-        <div class="metric-item">
-          <span class="metric-item__val metric-item__val--accent">${escapeHtml(content.site.statusLabel || 'فعال')}</span>
-          <span class="metric-item__label">وضعیت آزمایشگاه</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-item__val">${escapeHtml(content.site.university)}</span>
-          <span class="metric-item__label">وابستگی دانشگاهی</span>
-        </div>
-      </div>
-    `;
-
-  const visualHtml = heroUrl
-    ? `
-      <div class="hero-visual">
-        <div class="hero-visual__img-wrap">
-          <img src="${escapeHtml(heroUrl)}" alt="${escapeHtml(ov.heroCaption || ov.headline)}">
-        </div>
-        ${
-          ov.heroCaption
-            ? `<div class="hero-visual__caption">
-                 <span>${escapeHtml(ov.heroCaption)}</span>
-                 <span class="mono-label" dir="ltr">FIG. 01</span>
-               </div>`
-            : ''
-        }
-      </div>
-    `
-    : `
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-artwork">
-          <div class="hero-artwork__top">
-            <span class="mono-label" dir="ltr">LAB // 01</span>
-            <span class="tag tag--accent">${escapeHtml(content.site.statusLabel || 'فعال')}</span>
-          </div>
-          <svg class="hero-artwork__svg" viewBox="0 0 320 200" fill="none">
-            <rect x="24" y="24" width="112" height="112" stroke="currentColor" stroke-width="1.5"/>
-            <rect x="44" y="44" width="72" height="72" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.5"/>
-            <rect x="68" y="68" width="24" height="24" fill="var(--accent)"/>
-            <polygon points="212,28 288,72 288,154 212,192 136,154 136,72" stroke="currentColor" stroke-width="1.5" fill="var(--surface)" fill-opacity="0.72"/>
-            <polyline points="136,72 212,114 288,72" stroke="currentColor" stroke-width="1.5"/>
-            <line x1="212" y1="114" x2="212" y2="192" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="212" cy="114" r="5" fill="var(--accent)"/>
-            <line x1="136" y1="154" x2="24" y2="154" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
-          </svg>
-          <div class="hero-artwork__bottom">
-            <span class="mono-label" dir="ltr">PLAYTEST · R&amp;D · PROTOTYPING</span>
-            <span class="mono-label" dir="ltr">CUIR</span>
-          </div>
-        </div>
-      </div>
-    `;
+      ${
+        !heroUrl
+          ? `<div class="hero-pillars-preview">
+               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>پژوهش کاربردی و توسعه‌ی فناوری‌های بازی (R&amp;D)</span></div>
+               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>نمونه‌سازی تعاملی، پلی‌تست علمی و ارزیابی تجربه‌ی بازیکن</span></div>
+               <div class="hero-focus-row"><span class="hero-focus-dot"></span><span>برگزاری کارگاه‌های تخصصی، سمینارها و رویدادهای گیم‌جم</span></div>
+             </div>`
+          : ''
+      }
+    </div>
+  `;
 
   const pillarsHtml =
     ov.pillars && ov.pillars.length > 0
       ? `
-        <div class="pillars-wrap">
-          <div class="pillars-header">
-            <h2>محورهای پژوهش و توسعه‌ی کاربردی (R&amp;D)</h2>
-            <span class="mono-label" dir="ltr">RESEARCH PILLARS</span>
-          </div>
-          <div class="pillars-grid">
-            ${ov.pillars
-              .map(
-                (p, idx) => `
-              <article class="pillar-card">
-                <div class="pillar-card__head">
-                  <span class="pillar-card__num" dir="ltr">${String(idx + 1).padStart(2, '0')}</span>
-                  ${p.tag ? `<span class="tag">${escapeHtml(p.tag)}</span>` : ''}
+        <div class="pillars-band">
+          <div class="container">
+            <div class="section-panel">
+              <div class="section-header">
+                <div class="section-header__start">
+                  <div class="section-icon">${SECTION_ICONS.pillars}</div>
+                  <div class="section-header__titles">
+                    <div class="section-title-row">
+                      <h2 class="section-title">محورهای پژوهش و توسعه‌ی کاربردی (R&amp;D)</h2>
+                      <span class="section-en-tag" dir="ltr">RESEARCH PILLARS</span>
+                    </div>
+                    <p class="section-subtitle">حوزه‌های تخصصی پژوهش، طراحی و فناوری در آزمایشگاه</p>
+                  </div>
                 </div>
-                <h3 class="pillar-card__title">${escapeHtml(p.title)}</h3>
-                ${p.description ? `<p class="pillar-card__desc">${formatMultiline(p.description)}</p>` : ''}
-              </article>
-            `
-              )
-              .join('')}
+              </div>
+              <div class="pillars-grid">
+                ${ov.pillars
+                  .map(
+                    (p, idx) => `
+                  <article class="pillar-card">
+                    <div class="pillar-card__head">
+                      <span class="pillar-card__num" dir="ltr">${String(idx + 1).padStart(2, '0')}</span>
+                      ${p.tag ? `<span class="tag tag--accent">${escapeHtml(p.tag)}</span>` : ''}
+                    </div>
+                    <h3 class="pillar-card__title">${escapeHtml(p.title)}</h3>
+                    ${p.description ? `<p class="pillar-card__desc">${formatMultiline(p.description)}</p>` : ''}
+                  </article>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
           </div>
         </div>
       `
       : '';
 
   mount.innerHTML = `
-    <div class="hero-top-meta">
-      <div class="hero-badge">
-        <span class="hero-badge__dot" aria-hidden="true"></span>
-        <span>${escapeHtml(ov.badge || content.site.university)}</span>
-      </div>
-      <span class="mono-label" dir="ltr">${escapeHtml(content.site.englishName)}</span>
-    </div>
-
-    <div class="hero-grid">
-      <div>
-        <h1 class="hero-headline">${escapeHtml(ov.headline || content.site.name)}</h1>
-        ${ov.lead ? `<p class="hero-lead">${escapeHtml(ov.lead)}</p>` : ''}
-        ${ov.description ? `<p class="hero-desc">${formatMultiline(ov.description)}</p>` : ''}
-        <div class="hero-actions">
-          ${content.sections.games !== false ? `<a href="#games" class="btn btn--primary">ویترین بازی‌ها و پروژه‌ها</a>` : ''}
-          ${content.sections.contact !== false ? `<a href="#contact" class="btn btn--outline">ارتباط با آزمایشگاه</a>` : ''}
+    <div class="hero-banner">
+      ${heroUrl ? `<img class="hero-banner__bg-img" src="${escapeHtml(heroUrl)}" alt="" aria-hidden="true">` : ''}
+      <div class="container hero-banner__inner">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pills">
+              <span class="hero-uni-pill">${escapeHtml(ov.badge || content.site.university)}</span>
+              <span class="hero-en-pill" dir="ltr">${escapeHtml(content.site.englishName)}</span>
+            </div>
+            <h1 class="hero-headline">${escapeHtml(ov.headline || content.site.name)}</h1>
+            ${ov.lead ? `<p class="hero-lead">${escapeHtml(ov.lead)}</p>` : ''}
+            ${ov.description ? `<p class="hero-desc">${formatMultiline(ov.description)}</p>` : ''}
+            <div class="hero-actions">
+              ${content.sections.games !== false ? `<a href="#games" class="btn btn--hero-primary">ویترین بازی‌ها و پروژه‌ها</a>` : ''}
+              ${content.sections.contact !== false ? `<a href="#contact" class="btn btn--hero-outline">ارتباط با آزمایشگاه</a>` : ''}
+            </div>
+          </div>
+          <div>
+            ${glassCardHtml}
+          </div>
         </div>
-        ${metricsHtml}
-      </div>
-      <div>
-        ${visualHtml}
       </div>
     </div>
-
     ${pillarsHtml}
   `;
 }
@@ -278,9 +270,9 @@ export function renderGames(content, state, pendingUploads) {
   const bodyHtml =
     list.length === 0
       ? renderEmptyState(
-          'SHOWCASE // EMPTY',
+          'games',
           'ویترین بازی‌ها و نمونه‌های اولیه به‌زودی تکمیل می‌شود',
-          'نخستین بازی‌ها، نمونه‌های اولیه (Prototypes) و ابزارهای متن‌باز ساخته‌شده در آزمایشگاه پس از انتشار در این بخش به نمایش درمی‌آیند.'
+          'نخستین بازی‌ها، نمونه‌های اولیه (Prototypes) و ابزارهای متن‌باز ساخته‌شده در آزمایشگاه پس از انتشار در این بخش قرار می‌گیرند.'
         )
       : `
         <div class="games-grid">
@@ -313,7 +305,7 @@ export function renderGames(content, state, pendingUploads) {
                     }
                     <div class="game-card__footer">
                       <span>${escapeHtml(g.team || g.year || 'تیم آزمایشگاه')}</span>
-                      <span class="read-more-hint" style="margin:0;">مشاهده جزئیات ←</span>
+                      <span class="read-more-hint">مشاهده جزئیات ←</span>
                     </div>
                   </div>
                 </article>
@@ -359,9 +351,9 @@ export function renderPublications(content, state) {
   const bodyHtml =
     list.length === 0
       ? renderEmptyState(
-          'PUBLICATIONS // EMPTY',
+          'publications',
           'هنوز مقاله یا پروژه‌ی پژوهشی ثبت نشده است',
-          'نتایج پژوهش‌ها، مقالات علمی، گزارش‌های فنی و پایان‌نامه‌های آزمایشگاه پس از انتشار در این بخش نمایه می‌شوند.'
+          'مقالات علمی، پروژه‌های پژوهشی، گزارش‌های فنی و پایان‌نامه‌های اعضای آزمایشگاه پس از انتشار در این بخش نمایه می‌شوند.'
         )
       : `
         <div class="pub-list">
@@ -374,7 +366,7 @@ export function renderPublications(content, state) {
                 <article class="pub-row">
                   <div class="pub-row__year">
                     <span class="mono-label" style="font-size:0.86rem; color:var(--ink); font-weight:700;">${escapeHtml(toPersianDigits(p.year || '—'))}</span>
-                    <span class="tag">${escapeHtml(PUBLICATION_TYPES[p.type] || 'مقاله')}</span>
+                    <span class="tag tag--accent">${escapeHtml(PUBLICATION_TYPES[p.type] || 'مقاله')}</span>
                   </div>
                   <div>
                     <h3 class="pub-row__title" data-open-modal="publication" data-item-id="${escapeHtml(p.id)}" tabindex="0" role="button">${escapeHtml(p.title)}</h3>
@@ -430,9 +422,9 @@ export function renderEvents(content, state, pendingUploads) {
   const bodyHtml =
     list.length === 0
       ? renderEmptyState(
-          'EVENTS // EMPTY',
+          'events',
           'برنامه‌ی کارگاه‌ها و رویدادها به‌زودی اعلام می‌شود',
-          'کارگاه‌های آموزشی، ارائه‌های علمی، جلسات پلی‌تست هفتگی، گیم‌جم‌ها و رویدادهای Demo Day در این بخش اطلاع‌رسانی می‌شوند.'
+          'کارگاه‌های آموزشی، ارائه‌های علمی، جلسات پلی‌تست هفتگی، گیم‌جم‌ها و Demo Day در این بخش اطلاع‌رسانی می‌شوند.'
         )
       : `
         <div class="events-grid">
@@ -480,7 +472,7 @@ export function renderNews(content, pendingUploads) {
   const bodyHtml =
     list.length === 0
       ? renderEmptyState(
-          'NEWS // EMPTY',
+          'news',
           'هنوز خبر یا اطلاعیه‌ای منتشر نشده است',
           'تازه‌ترین خبرها، فراخوان‌های جذب و اطلاعیه‌های آزمایشگاه پس از ثبت در پنل مدیریت اینجا نمایش داده می‌شوند.'
         )
@@ -498,7 +490,7 @@ export function renderNews(content, pendingUploads) {
                   }
                   <div class="news-card__body">
                     <div class="news-card__meta">
-                      <span class="tag${item.pinned ? ' tag--accent' : ''}">${escapeHtml(item.pinned ? `${item.category} · ویژه` : item.category)}</span>
+                      <span class="tag${item.pinned ? ' tag--teal' : ' tag--accent'}">${escapeHtml(item.pinned ? `${item.category} · ویژه` : item.category)}</span>
                       <span>${escapeHtml(item.date)}</span>
                     </div>
                     <h3 class="news-card__title">${escapeHtml(item.title)}</h3>
@@ -541,13 +533,13 @@ export function renderPeople(content, state, pendingUploads) {
   let bodyHtml;
   if (totalPeople === 0) {
     bodyHtml = renderEmptyState(
-      'PEOPLE // EMPTY',
+      'people',
       'فهرست اعضای آزمایشگاه در حال تکمیل است',
       'اطلاعات اساتید مقیم، اساتید مدعو و منتورها، دانشجویان پژوهشگر و فارغ‌التحصیلان به‌زودی در این بخش ثبت خواهد شد.'
     );
   } else if (groupList.length === 0) {
     bodyHtml = renderEmptyState(
-      `PEOPLE // ${activeGroup.toUpperCase()}`,
+      'people',
       `در بخش «${activeGroupLabel}» هنوز عضوی ثبت نشده است`,
       'می‌توانید سایر گروه‌های اعضای آزمایشگاه را از تب‌های بالا مشاهده کنید.'
     );
@@ -602,7 +594,7 @@ export function renderEquipment(content, pendingUploads) {
   const bodyHtml =
     list.length === 0
       ? renderEmptyState(
-          'INFRASTRUCTURE // EMPTY',
+          'equipment',
           'فهرست تجهیزات و امکانات در حال آماده‌سازی است',
           'اطلاعات اتاق پلی‌تست، آرشیو کنسول‌ها و بردگیم‌ها، سیستم‌های توسعه و زیرساخت‌های آزمایشگاه در این بخش قرار می‌گیرد.'
         )
@@ -622,7 +614,7 @@ export function renderEquipment(content, pendingUploads) {
                   </div>
                   <div class="equipment-card__body">
                     <div class="equipment-card__head">
-                      <span class="tag">${escapeHtml(eq.category || 'تجهیزات')}</span>
+                      <span class="tag tag--accent">${escapeHtml(eq.category || 'تجهیزات')}</span>
                       <span class="tag ${statusTagClass(eq.status)}">${escapeHtml(eq.status)}</span>
                     </div>
                     <h3 class="equipment-card__name">${escapeHtml(eq.name)}</h3>
@@ -680,7 +672,7 @@ export function renderContact(content) {
       <div>
         <span class="contact-info-item__label">پست الکترونیکی</span>
         <div class="contact-email-row">
-          <a href="mailto:${escapeHtml(c.email)}" class="contact-info-item__value" style="color:var(--accent); font-weight:600;" dir="ltr">${escapeHtml(c.email)}</a>
+          <a href="mailto:${escapeHtml(c.email)}" class="contact-info-item__value" style="color:var(--blue); font-weight:600;" dir="ltr">${escapeHtml(c.email)}</a>
           <button type="button" class="btn btn--subtle btn--xs" data-copy-text="${escapeHtml(c.email)}">کپی ایمیل</button>
         </div>
       </div>
@@ -710,7 +702,7 @@ export function renderContact(content) {
         <div class="contact-form-card">
           <div class="form-shell-header">
             <h3>فرم ارسال پیام به آزمایشگاه</h3>
-            <span class="tag tag--warn">پوسته‌ی آماده (نسخه‌ی بعدی)</span>
+            <span class="tag tag--teal">پوسته‌ی آماده (نسخه‌ی بعدی)</span>
           </div>
           <div class="form-notice">
             ${escapeHtml(
@@ -729,7 +721,7 @@ export function renderContact(content) {
                 <input id="cfEmail" type="email" class="input" dir="ltr" placeholder="name@example.com">
               </div>
             </div>
-            <div class="form-grid" style="margin-block-start:1rem;">
+            <div class="form-grid" style="margin-block-start:0.9rem;">
               <div class="field">
                 <label for="cfSubject">موضوع پیام</label>
                 <select id="cfSubject" class="select">
@@ -849,7 +841,7 @@ export function buildModalContent(type, item, pendingUploads) {
           ${item.instructors ? `<div><span>مدرس / ارائه‌دهنده</span><strong>${escapeHtml(item.instructors)}</strong></div>` : ''}
           ${item.date ? `<div><span>تاریخ</span><strong>${escapeHtml(item.date)}</strong></div>` : ''}
           ${item.time ? `<div><span>ساعت</span><strong>${escapeHtml(item.time)}</strong></div>` : ''}
-          ${item.mode ? `<div><span>شیوه برگزاری</span><strong>${escapeHtml(item.mode)}</strong></div>` : ''}
+          ${item.mode ? `<div><span>شیوه‌ی برگزاری</span><strong>${escapeHtml(item.mode)}</strong></div>` : ''}
           ${item.location ? `<div><span>محل / بستر</span><strong>${escapeHtml(item.location)}</strong></div>` : ''}
         </div>
         ${item.description || item.summary ? `<p class="modal__text">${formatMultiline(item.description || item.summary)}</p>` : ''}
@@ -869,7 +861,7 @@ export function buildModalContent(type, item, pendingUploads) {
     const linkUrl = safeUrl(item.linkUrl);
     return {
       meta: `
-        <span class="tag tag--accent">${escapeHtml(item.category || 'خبر')}</span>
+        <span class="tag tag--teal">${escapeHtml(item.category || 'خبر')}</span>
         ${item.date ? `<span class="tag">${escapeHtml(item.date)}</span>` : ''}
       `,
       body: `
