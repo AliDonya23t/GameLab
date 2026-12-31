@@ -52,22 +52,34 @@
       <form id="loginForm" class="form-grid">
         <div class="form-grid form-grid--2">
           <div class="field">
-            <label for="repoOwner">نام کاربری گیت‌هاب (Owner)</label>
+            <div class="label-row">
+              <label for="repoOwner" class="label-has-tip" data-tip-key="auth.owner">نام کاربری گیت‌هاب (Owner)</label>
+              <button type="button" class="tip-badge" data-tip-key="auth.owner" aria-label="راهنمای نام کاربری گیت‌هاب">؟</button>
+            </div>
             <input id="repoOwner" type="text" class="input mono" dir="ltr" required>
           </div>
           <div class="field">
-            <label for="repoName">نام مخزن (Repository)</label>
+            <div class="label-row">
+              <label for="repoName" class="label-has-tip" data-tip-key="auth.repo">نام مخزن (Repository)</label>
+              <button type="button" class="tip-badge" data-tip-key="auth.repo" aria-label="راهنمای نام مخزن">؟</button>
+            </div>
             <input id="repoName" type="text" class="input mono" dir="ltr" required>
           </div>
         </div>
 
         <div class="field">
-          <label for="repoBranch">شاخه‌ی انتشار (Branch)</label>
+          <div class="label-row">
+            <label for="repoBranch" class="label-has-tip" data-tip-key="auth.branch">شاخه‌ی انتشار (Branch)</label>
+            <button type="button" class="tip-badge" data-tip-key="auth.branch" aria-label="راهنمای شاخه انتشار">؟</button>
+          </div>
           <input id="repoBranch" type="text" class="input mono" dir="ltr" value="main" required>
         </div>
 
         <div class="field">
-          <label for="patToken">توکن دسترسی گیت‌هاب (Fine-grained PAT)</label>
+          <div class="label-row">
+            <label for="patToken" class="label-has-tip" data-tip-key="auth.token">توکن دسترسی گیت‌هاب (Fine-grained PAT)</label>
+            <button type="button" class="tip-badge" data-tip-key="auth.token" aria-label="راهنمای توکن دسترسی">؟</button>
+          </div>
           <input id="patToken" type="password" class="input mono" dir="ltr" autocomplete="off" placeholder="github_pat_..." required>
           <span class="field__hint">توکن فقط در مرورگر همین دستگاه نگهداری می‌شود و هرگز روی مخزن ارسال نمی‌گردد.</span>
         </div>
@@ -82,7 +94,7 @@
 
       <div class="auth-divider">یا برای آزمایش قبل از ساخت توکن</div>
 
-      <button type="button" id="demoModeBtn" class="btn btn--outline" style="width:100%;">
+      <button type="button" id="demoModeBtn" class="btn btn--outline" style="width:100%;" data-tip-key="auth.demo">
         ورود در حالت آزمایشی لوکال (پیش‌نمایش و ویرایش بدون انتشار روی گیت‌هاب)
       </button>
     </div>
@@ -94,16 +106,16 @@
       <div class="topbar__start">
         <span class="topbar__title">پنل مدیریت آزمایشگاه</span>
         <span id="repoBadge" class="mono" dir="ltr" style="color:var(--ink-muted);"></span>
-        <span id="syncPill" class="status-pill status-pill--saved">همگام با گیت‌هاب</span>
+        <span id="syncPill" class="status-pill status-pill--saved" data-tip-key="top.syncStatus">همگام با گیت‌هاب</span>
       </div>
 
       <div class="topbar__end">
-        <button type="button" id="syncCheckBtn" class="btn btn--outline btn--sm" title="بررسی آخرین تغییرات گیت‌هاب">بررسی همگام‌سازی</button>
-        <button type="button" id="previewBtn" class="btn btn--outline btn--sm">پیش‌نمایش زنده</button>
-        <button type="button" id="publishBtn" class="btn btn--primary btn--sm">انتشار روی گیت‌هاب</button>
-        <a id="liveSiteLink" href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">سایت اصلی</a>
-        <button type="button" id="adminThemeToggle" class="btn btn--outline btn--sm" title="تغییر حالت شب و روز">تم شب/روز</button>
-        <button type="button" id="logoutBtn" class="btn btn--danger btn--sm">خروج</button>
+        <button type="button" id="syncCheckBtn" class="btn btn--outline btn--sm" data-tip-key="top.syncCheck">بررسی همگام‌سازی</button>
+        <button type="button" id="previewBtn" class="btn btn--outline btn--sm" data-tip-key="top.preview">پیش‌نمایش زنده</button>
+        <button type="button" id="publishBtn" class="btn btn--primary btn--sm" data-tip-key="top.publish">انتشار روی گیت‌هاب</button>
+        <a id="liveSiteLink" href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm" data-tip-key="top.liveSite">سایت اصلی</a>
+        <button type="button" id="adminThemeToggle" class="btn btn--outline btn--sm" data-tip-key="top.theme">تم شب/روز</button>
+        <button type="button" id="logoutBtn" class="btn btn--danger btn--sm" data-tip-key="top.logout">خروج</button>
       </div>
     </header>
 
@@ -155,7 +167,10 @@
         <div id="publishSummary" class="card" style="margin-block-end:1rem; background:var(--bg);"></div>
         <div id="publishConflictBox" class="alert-err" hidden></div>
         <div class="field">
-          <label for="commitMsgInput">توضیح کوتاه این تغییر (پیام کامیت در تاریخچه)</label>
+          <div class="label-row">
+            <label for="commitMsgInput" class="label-has-tip" data-tip-key="publish.commitMsg">توضیح کوتاه این تغییر (پیام کامیت در تاریخچه)</label>
+            <button type="button" class="tip-badge" data-tip-key="publish.commitMsg" aria-label="راهنمای پیام کامیت">؟</button>
+          </div>
           <input id="commitMsgInput" type="text" class="input" value="به‌روزرسانی محتوای سایت آزمایشگاه از پنل مدیریت">
         </div>
       </div>

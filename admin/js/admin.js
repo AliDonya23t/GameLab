@@ -22,6 +22,7 @@ import {
 } from '../../site/js/schema.js';
 import { GitHubClient, detectRepoFromLocation } from './github.js';
 import { processImageUpload, formatBytes, collectReferencedPendingFiles } from './media.js';
+import { initTooltipSystem, renderLabelWithTip, tipAttr } from './tooltips.js';
 
 const AUTH_STORAGE_KEY = 'gamelab_admin_auth_v1';
 
@@ -183,7 +184,7 @@ function renderSidebar() {
           ? `<span class="side-badge">${toPersianDigits(item.count)}</span>`
           : '';
       return `
-        <button type="button" class="side-btn${state.activeTab === item.id ? ' is-active' : ''}" data-tab="${item.id}">
+        <button type="button" class="side-btn${state.activeTab === item.id ? ' is-active' : ''}" data-tab="${item.id}" ${tipAttr(`nav.${item.id}`)}>
           <span>${escapeHtml(item.label)}</span>
           ${badge}
         </button>
@@ -195,13 +196,13 @@ function renderSidebar() {
 /* ============================================================================
    کامپوننت کمکی آپلود تصویر (با فشرده‌سازی خودکار و ورود لینک دستی)
    ============================================================================ */
-function renderMediaControl({ fieldId, label, value, prefix = 'img', maxDim = 1600, keepTransparency = false }) {
+function renderMediaControl({ fieldId, label, value, tipKey = '', prefix = 'img', maxDim = 1600, keepTransparency = false }) {
   const previewSrc = resolveAssetUrl(value, { fromAdmin: true, pendingUploads: state.pendingUploads });
   const pending = state.pendingUploads[value];
 
   return `
     <div class="field field--full">
-      <label for="${fieldId}">${escapeHtml(label)}</label>
+      ${renderLabelWithTip(fieldId, label, tipKey)}
       <div class="media-field" data-media-box="${fieldId}">
         <div class="media-field__row">
           <div class="media-thumb" id="${fieldId}_thumb">
@@ -384,6 +385,11 @@ function viewDashboard() {
       </div>
     </div>
 
+    <div class="guide-strip">
+      <span class="guide-strip__icon" aria-hidden="true">؟</span>
+      <span>راهنمای هوشمند فعال است: نشانگر ماوس را روی عنوان هر فیلد، علامت «؟» یا هر دکمه‌ای ببرید (یا در موبایل روی «؟» بزنید) تا دقیقاً ببینید آن مورد در کجای سایت اصلی نمایش داده می‌شود.</span>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card" data-jump-tab="games">
         <span class="stat-card__num">${toPersianDigits(c.games.length)}</span>
@@ -435,12 +441,12 @@ function viewDashboard() {
         می‌توانید از کل فایل <bdi dir="ltr">content.json</bdi> نسخه‌ی پشتیبان دانلود کنید یا فایل پشتیبان قبلی را بارگذاری نمایید.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
-        <button type="button" id="exportJsonBtn" class="btn btn--outline btn--sm">دانلود فایل پشتیبان (JSON)</button>
-        <label class="btn btn--outline btn--sm" style="margin:0;">
+        <button type="button" id="exportJsonBtn" class="btn btn--outline btn--sm" ${tipAttr('dash.export')}>دانلود فایل پشتیبان (JSON)</button>
+        <label class="btn btn--outline btn--sm" style="margin:0;" ${tipAttr('dash.import')}>
           بارگذاری فایل پشتیبان (Import)
           <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
         </label>
-        <button type="button" id="resetDraftBtn" class="btn btn--danger btn--sm">بازگردانی پیش‌نویس به آخرین نسخه‌ی منتشرشده</button>
+        <button type="button" id="resetDraftBtn" class="btn btn--danger btn--sm" ${tipAttr('dash.reset')}>بازگردانی پیش‌نویس به آخرین نسخه‌ی منتشرشده</button>
       </div>
     </div>
   `;
@@ -460,28 +466,29 @@ function viewSettings() {
       <h3 class="card__title">هویت و مشخصات پایه‌ی سایت</h3>
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="st_name">نام فارسی آزمایشگاه</label>
+          ${renderLabelWithTip('st_name', 'نام فارسی آزمایشگاه', 'site.name')}
           <input id="st_name" data-bind="site.name" type="text" class="input" value="${escapeHtml(s.name)}">
         </div>
         <div class="field">
-          <label for="st_en">نام انگلیسی (برچسب بالای صفحه و فوتر)</label>
+          ${renderLabelWithTip('st_en', 'نام انگلیسی (برچسب بالای صفحه و فوتر)', 'site.englishName')}
           <input id="st_en" data-bind="site.englishName" type="text" class="input mono" dir="ltr" value="${escapeHtml(s.englishName)}">
         </div>
         <div class="field">
-          <label for="st_uni">نام دانشگاه</label>
+          ${renderLabelWithTip('st_uni', 'نام دانشگاه', 'site.university')}
           <input id="st_uni" data-bind="site.university" type="text" class="input" value="${escapeHtml(s.university)}">
         </div>
         <div class="field">
-          <label for="st_status">برچسب وضعیت آزمایشگاه</label>
+          ${renderLabelWithTip('st_status', 'برچسب وضعیت آزمایشگاه', 'site.statusLabel')}
           <input id="st_status" data-bind="site.statusLabel" type="text" class="input" value="${escapeHtml(s.statusLabel)}" placeholder="مثلاً: فعال، در حال راه‌اندازی">
         </div>
         <div class="field field--full">
-          <label for="st_footer">متن کپی‌رایت فوتر</label>
+          ${renderLabelWithTip('st_footer', 'متن کپی‌رایت فوتر', 'site.footerNote')}
           <input id="st_footer" data-bind="site.footerNote" type="text" class="input" value="${escapeHtml(s.footerNote)}">
         </div>
         ${renderMediaControl({
           fieldId: 'st_logo',
-          label: 'لوگوی آزمایشگاه (در صورت خالی بودن، نشان هندسی پیش‌فرض نمایش داده می‌شود)',
+          label: 'لوگوی آزمایشگاه',
+          tipKey: 'site.logo',
           value: s.logo,
           prefix: 'logo',
           maxDim: 512,
@@ -491,14 +498,17 @@ function viewSettings() {
     </div>
 
     <div class="card">
-      <h3 class="card__title">نمایش یا مخفی‌کردن بخش‌های صفحه‌ی اصلی</h3>
+      <div class="label-row" style="margin-block-end:0.5rem;">
+        <h3 class="card__title" style="margin:0;">نمایش یا مخفی‌کردن بخش‌های صفحه‌ی اصلی</h3>
+        <button type="button" class="tip-badge" ${tipAttr('site.sectionToggle')} aria-label="راهنمای نمایش بخش‌ها">؟</button>
+      </div>
       <p style="margin:0 0 0.9rem; font-size:0.84rem; color:var(--ink-muted);">
         هر بخشی را غیرفعال کنید، هم از صفحه‌ی اصلی و هم از منوی بالای سایت پنهان می‌شود (داده‌های آن حذف نمی‌شوند).
       </p>
       <div class="toggle-grid">
         ${SECTION_META.map(
           (sec) => `
-          <label class="toggle-item">
+          <label class="toggle-item" ${tipAttr('site.sectionToggle')}>
             <span>${escapeHtml(sec.label)}</span>
             <input type="checkbox" data-section-toggle="${sec.key}" ${state.content.sections[sec.key] !== false ? 'checked' : ''}>
           </label>
@@ -524,30 +534,31 @@ function viewOverview() {
       <h3 class="card__title">بخش معرفی و بنر اصلی (Hero)</h3>
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ov_badge">برچسب بالای تیتر</label>
+          ${renderLabelWithTip('ov_badge', 'برچسب بالای تیتر', 'overview.badge')}
           <input id="ov_badge" data-bind="overview.badge" type="text" class="input" value="${escapeHtml(ov.badge)}">
         </div>
         <div class="field">
-          <label for="ov_headline">تیتر اصلی صفحه</label>
+          ${renderLabelWithTip('ov_headline', 'تیتر اصلی صفحه', 'overview.headline')}
           <input id="ov_headline" data-bind="overview.headline" type="text" class="input" value="${escapeHtml(ov.headline)}">
         </div>
         <div class="field field--full">
-          <label for="ov_lead">جمله‌ی کلیدی زیر تیتر</label>
+          ${renderLabelWithTip('ov_lead', 'جمله‌ی کلیدی زیر تیتر', 'overview.lead')}
           <input id="ov_lead" data-bind="overview.lead" type="text" class="input" value="${escapeHtml(ov.lead)}">
         </div>
         <div class="field field--full">
-          <label for="ov_desc">توضیح معرفی آزمایشگاه</label>
+          ${renderLabelWithTip('ov_desc', 'توضیح معرفی آزمایشگاه', 'overview.description')}
           <textarea id="ov_desc" data-bind="overview.description" rows="4" class="textarea">${escapeHtml(ov.description)}</textarea>
         </div>
         ${renderMediaControl({
           fieldId: 'ov_heroImg',
-          label: 'تصویر بنر اصلی (اختیاری؛ در صورت خالی بودن، طرح گرافیکی مینیمال آزمایشگاه نمایش داده می‌شود)',
+          label: 'تصویر بنر اصلی (اختیاری)',
+          tipKey: 'overview.heroImage',
           value: ov.heroImage,
           prefix: 'hero',
           maxDim: 1600,
         })}
         <div class="field field--full">
-          <label for="ov_caption">توضیح زیر تصویر بنر (اختیاری)</label>
+          ${renderLabelWithTip('ov_caption', 'توضیح زیر تصویر بنر (اختیاری)', 'overview.heroCaption')}
           <input id="ov_caption" data-bind="overview.heroCaption" type="text" class="input" value="${escapeHtml(ov.heroCaption)}">
         </div>
       </div>
@@ -574,8 +585,8 @@ function viewOverview() {
                     </div>
                   </div>
                   <div class="item-row__actions">
-                    <button type="button" class="btn btn--outline btn--icon" data-move="pillars" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="انتقال به بالا">↑</button>
-                    <button type="button" class="btn btn--outline btn--icon" data-move="pillars" data-idx="${idx}" data-dir="1" ${idx === pillars.length - 1 ? 'disabled' : ''} title="انتقال به پایین">↓</button>
+                    <button type="button" class="btn btn--outline btn--icon" data-move="pillars" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} ${tipAttr('row.up')}>↑</button>
+                    <button type="button" class="btn btn--outline btn--icon" data-move="pillars" data-idx="${idx}" data-dir="1" ${idx === pillars.length - 1 ? 'disabled' : ''} ${tipAttr('row.down')}>↓</button>
                     <button type="button" class="btn btn--outline btn--sm" data-edit-item="pillars" data-idx="${idx}">ویرایش</button>
                     <button type="button" class="btn btn--danger btn--sm" data-del-item="pillars" data-idx="${idx}">حذف</button>
                   </div>
@@ -621,8 +632,8 @@ function viewCollectionPanel({ title, subtitle, type, items, emptyText, renderRo
                       </div>
                     </div>
                     <div class="item-row__actions">
-                      <button type="button" class="btn btn--outline btn--icon" data-move="${type}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="انتقال به بالا">↑</button>
-                      <button type="button" class="btn btn--outline btn--icon" data-move="${type}" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} title="انتقال به پایین">↓</button>
+                      <button type="button" class="btn btn--outline btn--icon" data-move="${type}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} ${tipAttr('row.up')}>↑</button>
+                      <button type="button" class="btn btn--outline btn--icon" data-move="${type}" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} ${tipAttr('row.down')}>↓</button>
                       <button type="button" class="btn btn--outline btn--sm" data-edit-item="${type}" data-idx="${idx}">ویرایش</button>
                       <button type="button" class="btn btn--danger btn--sm" data-del-item="${type}" data-idx="${idx}">حذف</button>
                     </div>
@@ -681,8 +692,8 @@ function viewPeople() {
                       </div>
                     </div>
                     <div class="item-row__actions">
-                      <button type="button" class="btn btn--outline btn--icon" data-move="people" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                      <button type="button" class="btn btn--outline btn--icon" data-move="people" data-idx="${idx}" data-dir="1" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+                      <button type="button" class="btn btn--outline btn--icon" data-move="people" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} ${tipAttr('row.up')}>↑</button>
+                      <button type="button" class="btn btn--outline btn--icon" data-move="people" data-idx="${idx}" data-dir="1" ${idx === list.length - 1 ? 'disabled' : ''} ${tipAttr('row.down')}>↓</button>
                       <button type="button" class="btn btn--outline btn--sm" data-edit-item="people" data-idx="${idx}">ویرایش</button>
                       <button type="button" class="btn btn--danger btn--sm" data-del-item="people" data-idx="${idx}">حذف</button>
                     </div>
@@ -710,23 +721,23 @@ function viewContact() {
       <h3 class="card__title">اطلاعات دسترسی</h3>
       <div class="form-grid form-grid--2">
         <div class="field field--full">
-          <label for="ct_addr">نشانی کامل</label>
+          ${renderLabelWithTip('ct_addr', 'نشانی کامل', 'contact.address')}
           <textarea id="ct_addr" data-bind="contact.address" rows="2" class="textarea">${escapeHtml(c.address)}</textarea>
         </div>
         <div class="field">
-          <label for="ct_phone">شماره تلفن</label>
+          ${renderLabelWithTip('ct_phone', 'شماره تلفن', 'contact.phone')}
           <input id="ct_phone" data-bind="contact.phone" type="text" class="input mono" dir="ltr" value="${escapeHtml(c.phone)}" placeholder="021-...">
         </div>
         <div class="field">
-          <label for="ct_ext">داخلی (اختیاری)</label>
+          ${renderLabelWithTip('ct_ext', 'داخلی (اختیاری)', 'contact.extension')}
           <input id="ct_ext" data-bind="contact.extension" type="text" class="input mono" dir="ltr" value="${escapeHtml(c.extension)}">
         </div>
         <div class="field">
-          <label for="ct_hours">ساعات پاسخگویی</label>
+          ${renderLabelWithTip('ct_hours', 'ساعات پاسخگویی', 'contact.hours')}
           <input id="ct_hours" data-bind="contact.hours" type="text" class="input" value="${escapeHtml(c.hours)}" placeholder="مثال: شنبه تا چهارشنبه، ۹ تا ۱۶">
         </div>
         <div class="field">
-          <label for="ct_email">پست الکترونیکی</label>
+          ${renderLabelWithTip('ct_email', 'پست الکترونیکی', 'contact.email')}
           <input id="ct_email" data-bind="contact.email" type="email" class="input mono" dir="ltr" value="${escapeHtml(c.email)}" placeholder="gamelab@cuir.ac.ir">
         </div>
       </div>
@@ -734,7 +745,10 @@ function viewContact() {
 
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-block-end:0.9rem;">
-        <h3 class="card__title" style="margin:0;">کانال‌ها و شبکه‌های ارتباطی (گیت‌هاب، تلگرام، ایتا و ...)</h3>
+        <div class="label-row">
+          <h3 class="card__title" style="margin:0;">کانال‌ها و شبکه‌های ارتباطی (گیت‌هاب، تلگرام، ایتا و ...)</h3>
+          <button type="button" class="tip-badge" ${tipAttr('contact.socials')} aria-label="راهنمای شبکه‌های ارتباطی">؟</button>
+        </div>
         <button type="button" class="btn btn--primary btn--sm" data-add-item="socials">+ افزودن لینک</button>
       </div>
       ${
@@ -766,12 +780,15 @@ function viewContact() {
     <div class="card">
       <h3 class="card__title">پوسته‌ی فرم تماس (رزرو برای نسخه‌ی بعدی)</h3>
       <div class="form-grid">
-        <label class="checkbox-row">
-          <input type="checkbox" id="ct_formShell" data-bind-bool="contact.formEnabledShell" ${c.formEnabledShell !== false ? 'checked' : ''}>
-          <span>نمایش پوسته‌ی فرم ارسال پیام در بخش تماس سایت</span>
-        </label>
+        <div class="label-row">
+          <label class="checkbox-row" ${tipAttr('contact.formShell')}>
+            <input type="checkbox" id="ct_formShell" data-bind-bool="contact.formEnabledShell" ${c.formEnabledShell !== false ? 'checked' : ''}>
+            <span>نمایش پوسته‌ی فرم ارسال پیام در بخش تماس سایت</span>
+          </label>
+          <button type="button" class="tip-badge" ${tipAttr('contact.formShell')} aria-label="راهنمای پوسته‌ی فرم تماس">؟</button>
+        </div>
         <div class="field">
-          <label for="ct_notice">پیام راهنمای بالای فرم تماس</label>
+          ${renderLabelWithTip('ct_notice', 'پیام راهنمای بالای فرم تماس', 'contact.formNotice')}
           <textarea id="ct_notice" data-bind="contact.formNotice" rows="2" class="textarea">${escapeHtml(c.formNotice)}</textarea>
         </div>
       </div>
@@ -904,15 +921,15 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_title">عنوان محور *</label>
+          ${renderLabelWithTip('ed_title', 'عنوان محور', 'pillar.title', true)}
           <input id="ed_title" type="text" class="input" value="${escapeHtml(item.title || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_tag">برچسب کوتاه (اختیاری)</label>
+          ${renderLabelWithTip('ed_tag', 'برچسب کوتاه (اختیاری)', 'pillar.tag')}
           <input id="ed_tag" type="text" class="input" value="${escapeHtml(item.tag || '')}" placeholder="مثلاً: AI / Graphics / Playtest">
         </div>
         <div class="field field--full">
-          <label for="ed_desc">شرح محور پژوهشی</label>
+          ${renderLabelWithTip('ed_desc', 'شرح محور پژوهشی', 'pillar.desc')}
           <textarea id="ed_desc" rows="3" class="textarea">${escapeHtml(item.description || '')}</textarea>
         </div>
       </div>
@@ -923,15 +940,15 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_title">عنوان فارسی *</label>
+          ${renderLabelWithTip('ed_title', 'عنوان فارسی', 'game.title', true)}
           <input id="ed_title" type="text" class="input" value="${escapeHtml(item.title || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_en">عنوان انگلیسی (اختیاری)</label>
+          ${renderLabelWithTip('ed_en', 'عنوان انگلیسی (اختیاری)', 'game.englishTitle')}
           <input id="ed_en" type="text" class="input mono" dir="ltr" value="${escapeHtml(item.englishTitle || '')}">
         </div>
         <div class="field">
-          <label for="ed_cat">دسته‌بندی</label>
+          ${renderLabelWithTip('ed_cat', 'دسته‌بندی', 'game.category')}
           <select id="ed_cat" class="select">
             ${Object.entries(GAME_CATEGORIES)
               .map(([k, v]) => `<option value="${k}" ${item.category === k ? 'selected' : ''}>${escapeHtml(v)}</option>`)
@@ -939,42 +956,43 @@ function buildEditorFormHtml(type, item) {
           </select>
         </div>
         <div class="field">
-          <label for="ed_status">وضعیت</label>
+          ${renderLabelWithTip('ed_status', 'وضعیت', 'game.status')}
           <select id="ed_status" class="select">
             ${GAME_STATUSES.map((s) => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="ed_team">تیم سازنده / پژوهشگر</label>
+          ${renderLabelWithTip('ed_team', 'تیم سازنده / پژوهشگر', 'game.team')}
           <input id="ed_team" type="text" class="input" value="${escapeHtml(item.team || '')}">
         </div>
         <div class="field">
-          <label for="ed_year">سال</label>
+          ${renderLabelWithTip('ed_year', 'سال', 'game.year')}
           <input id="ed_year" type="text" class="input" value="${escapeHtml(item.year || '')}" placeholder="مثال: ۱۴۰۵">
         </div>
         <div class="field field--full">
-          <label for="ed_tags">تگ‌ها (با ویرگول جدا کنید)</label>
+          ${renderLabelWithTip('ed_tags', 'تگ‌ها (با ویرگول جدا کنید)', 'game.tags')}
           <input id="ed_tags" type="text" class="input" value="${escapeHtml((item.tags || []).join('، '))}" placeholder="Unity، هوش مصنوعی، تک‌نفره">
         </div>
         <div class="field field--full">
-          <label for="ed_summary">خلاصه‌ی کوتاه (نمایش روی کارت)</label>
+          ${renderLabelWithTip('ed_summary', 'خلاصه‌ی کوتاه (روی کارت)', 'game.summary')}
           <textarea id="ed_summary" rows="2" class="textarea">${escapeHtml(item.summary || '')}</textarea>
         </div>
         <div class="field field--full">
-          <label for="ed_desc">توضیحات کامل (نمایش در پنجره‌ی جزئیات)</label>
+          ${renderLabelWithTip('ed_desc', 'توضیحات کامل (در پنجره‌ی جزئیات)', 'game.description')}
           <textarea id="ed_desc" rows="4" class="textarea">${escapeHtml(item.description || '')}</textarea>
         </div>
         <div class="field">
-          <label for="ed_demo">لینک اجرا / دانلود دمو (اختیاری)</label>
+          ${renderLabelWithTip('ed_demo', 'لینک اجرا / دانلود دمو (اختیاری)', 'game.demoUrl')}
           <input id="ed_demo" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.demoUrl || '')}" placeholder="https://...">
         </div>
         <div class="field">
-          <label for="ed_repo">لینک مخزن کد / گیت‌هاب (اختیاری)</label>
+          ${renderLabelWithTip('ed_repo', 'لینک مخزن کد / گیت‌هاب (اختیاری)', 'game.repoUrl')}
           <input id="ed_repo" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.repoUrl || '')}" placeholder="https://github.com/...">
         </div>
         ${renderMediaControl({
           fieldId: 'ed_image',
           label: 'تصویر کاور بازی یا ابزار',
+          tipKey: 'game.image',
           value: item.image || '',
           prefix: 'game',
           maxDim: 1400,
@@ -987,11 +1005,11 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field field--full">
-          <label for="ed_title">عنوان مقاله یا پروژه‌ی پژوهشی *</label>
+          ${renderLabelWithTip('ed_title', 'عنوان مقاله یا پروژه‌ی پژوهشی', 'pub.title', true)}
           <input id="ed_title" type="text" class="input" value="${escapeHtml(item.title || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_type">نوع اثر</label>
+          ${renderLabelWithTip('ed_type', 'نوع اثر', 'pub.type')}
           <select id="ed_type" class="select">
             ${Object.entries(PUBLICATION_TYPES)
               .map(([k, v]) => `<option value="${k}" ${item.type === k ? 'selected' : ''}>${escapeHtml(v)}</option>`)
@@ -999,31 +1017,31 @@ function buildEditorFormHtml(type, item) {
           </select>
         </div>
         <div class="field">
-          <label for="ed_year">سال انتشار</label>
+          ${renderLabelWithTip('ed_year', 'سال انتشار', 'pub.year')}
           <input id="ed_year" type="text" class="input" value="${escapeHtml(item.year || '')}" placeholder="مثال: ۱۴۰۵ یا 2026">
         </div>
         <div class="field field--full">
-          <label for="ed_authors">نویسندگان / مجریان</label>
+          ${renderLabelWithTip('ed_authors', 'نویسندگان / مجریان', 'pub.authors')}
           <input id="ed_authors" type="text" class="input" value="${escapeHtml(item.authors || '')}">
         </div>
         <div class="field field--full">
-          <label for="ed_venue">محل انتشار (کنفرانس، ژورنال یا نام پروژه)</label>
+          ${renderLabelWithTip('ed_venue', 'محل انتشار (کنفرانس، ژورنال یا نام پروژه)', 'pub.venue')}
           <input id="ed_venue" type="text" class="input" value="${escapeHtml(item.venue || '')}">
         </div>
         <div class="field field--full">
-          <label for="ed_abstract">چکیده (نمایش در پنجره‌ی جزئیات)</label>
+          ${renderLabelWithTip('ed_abstract', 'چکیده (نمایش در پنجره‌ی جزئیات)', 'pub.abstract')}
           <textarea id="ed_abstract" rows="4" class="textarea">${escapeHtml(item.abstract || '')}</textarea>
         </div>
         <div class="field">
-          <label for="ed_pdf">لینک فایل PDF (اختیاری)</label>
+          ${renderLabelWithTip('ed_pdf', 'لینک فایل PDF (اختیاری)', 'pub.pdfUrl')}
           <input id="ed_pdf" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.pdfUrl || '')}">
         </div>
         <div class="field">
-          <label for="ed_doi">لینک DOI یا صفحه مقاله (اختیاری)</label>
+          ${renderLabelWithTip('ed_doi', 'لینک DOI یا صفحه مقاله (اختیاری)', 'pub.doiUrl')}
           <input id="ed_doi" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.doiUrl || '')}">
         </div>
         <div class="field field--full">
-          <label for="ed_code">لینک کد / دیتاست (اختیاری)</label>
+          ${renderLabelWithTip('ed_code', 'لینک کد / دیتاست (اختیاری)', 'pub.codeUrl')}
           <input id="ed_code" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.codeUrl || '')}">
         </div>
       </div>
@@ -1034,11 +1052,11 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_code">کد یا برچسب (مثلاً: کارگاه ۱ یا پلی‌تست هفتگی)</label>
-          <input id="ed_code" type="text" class="input" value="${escapeHtml(item.code || '')}">
+          ${renderLabelWithTip('ed_code', 'کد یا برچسب رویداد', 'event.code')}
+          <input id="ed_code" type="text" class="input" value="${escapeHtml(item.code || '')}" placeholder="مثلاً: کارگاه ۱ یا پلی‌تست هفتگی">
         </div>
         <div class="field">
-          <label for="ed_type">نوع رویداد</label>
+          ${renderLabelWithTip('ed_type', 'نوع رویداد', 'event.type')}
           <select id="ed_type" class="select">
             ${Object.entries(EVENT_TYPES)
               .map(([k, v]) => `<option value="${k}" ${item.type === k ? 'selected' : ''}>${escapeHtml(v)}</option>`)
@@ -1046,56 +1064,57 @@ function buildEditorFormHtml(type, item) {
           </select>
         </div>
         <div class="field field--full">
-          <label for="ed_title">عنوان کارگاه یا رویداد *</label>
+          ${renderLabelWithTip('ed_title', 'عنوان کارگاه یا رویداد', 'event.title', true)}
           <input id="ed_title" type="text" class="input" value="${escapeHtml(item.title || '')}" required>
         </div>
         <div class="field field--full">
-          <label for="ed_sub">زیرعنوان انگلیسی (اختیاری)</label>
+          ${renderLabelWithTip('ed_sub', 'زیرعنوان انگلیسی (اختیاری)', 'event.subtitle')}
           <input id="ed_sub" type="text" class="input mono" dir="ltr" value="${escapeHtml(item.subtitle || '')}">
         </div>
         <div class="field">
-          <label for="ed_status">وضعیت</label>
+          ${renderLabelWithTip('ed_status', 'وضعیت', 'event.status')}
           <select id="ed_status" class="select">
             ${EVENT_STATUSES.map((s) => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="ed_mode">شیوه‌ی برگزاری</label>
+          ${renderLabelWithTip('ed_mode', 'شیوه‌ی برگزاری', 'event.mode')}
           <select id="ed_mode" class="select">
             ${EVENT_MODES.map((m) => `<option value="${m}" ${item.mode === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
           </select>
         </div>
         <div class="field field--full">
-          <label for="ed_inst">مدرس / ارائه‌دهنده</label>
+          ${renderLabelWithTip('ed_inst', 'مدرس / ارائه‌دهنده', 'event.instructors')}
           <input id="ed_inst" type="text" class="input" value="${escapeHtml(item.instructors || '')}">
         </div>
         <div class="field">
-          <label for="ed_date">تاریخ برگزاری</label>
+          ${renderLabelWithTip('ed_date', 'تاریخ برگزاری', 'event.date')}
           <input id="ed_date" type="text" class="input" value="${escapeHtml(item.date || '')}" placeholder="مثال: پنج‌شنبه ۲۰ دی ۱۴۰۵">
         </div>
         <div class="field">
-          <label for="ed_time">ساعت برگزاری</label>
+          ${renderLabelWithTip('ed_time', 'ساعت برگزاری', 'event.time')}
           <input id="ed_time" type="text" class="input" value="${escapeHtml(item.time || '')}" placeholder="مثال: ۱۴ تا ۱۶">
         </div>
         <div class="field field--full">
-          <label for="ed_loc">محل یا بستر برگزاری (اختیاری)</label>
+          ${renderLabelWithTip('ed_loc', 'محل یا بستر برگزاری (اختیاری)', 'event.location')}
           <input id="ed_loc" type="text" class="input" value="${escapeHtml(item.location || '')}">
         </div>
         <div class="field field--full">
-          <label for="ed_summary">خلاصه‌ی کوتاه</label>
+          ${renderLabelWithTip('ed_summary', 'خلاصه‌ی کوتاه', 'event.summary')}
           <textarea id="ed_summary" rows="2" class="textarea">${escapeHtml(item.summary || '')}</textarea>
         </div>
         <div class="field field--full">
-          <label for="ed_desc">شرح کامل سرفصل‌ها یا جزئیات</label>
+          ${renderLabelWithTip('ed_desc', 'شرح کامل سرفصل‌ها یا جزئیات', 'event.description')}
           <textarea id="ed_desc" rows="4" class="textarea">${escapeHtml(item.description || '')}</textarea>
         </div>
         <div class="field field--full">
-          <label for="ed_reg">لینک ثبت‌نام یا فایل‌ها (اختیاری)</label>
+          ${renderLabelWithTip('ed_reg', 'لینک ثبت‌نام یا فایل‌ها (اختیاری)', 'event.registerUrl')}
           <input id="ed_reg" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.registerUrl || '')}">
         </div>
         ${renderMediaControl({
           fieldId: 'ed_image',
           label: 'پوستر یا تصویر رویداد (اختیاری)',
+          tipKey: 'event.image',
           value: item.image || '',
           prefix: 'event',
           maxDim: 1400,
@@ -1108,40 +1127,44 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field field--full">
-          <label for="ed_title">تیتر خبر یا اطلاعیه *</label>
+          ${renderLabelWithTip('ed_title', 'تیتر خبر یا اطلاعیه', 'news.title', true)}
           <input id="ed_title" type="text" class="input" value="${escapeHtml(item.title || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_cat">دسته</label>
+          ${renderLabelWithTip('ed_cat', 'دسته', 'news.category')}
           <select id="ed_cat" class="select">
             ${NEWS_CATEGORIES.map((c) => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="ed_date">تاریخ</label>
+          ${renderLabelWithTip('ed_date', 'تاریخ', 'news.date')}
           <input id="ed_date" type="text" class="input" value="${escapeHtml(item.date || '')}" placeholder="مثال: دی ۱۴۰۵">
         </div>
         <div class="field field--full">
-          <label class="checkbox-row">
-            <input id="ed_pinned" type="checkbox" ${item.pinned ? 'checked' : ''}>
-            <span>نمایش به‌عنوان خبر/اطلاعیه‌ی ویژه در ابتدای لیست</span>
-          </label>
+          <div class="label-row">
+            <label class="checkbox-row" ${tipAttr('news.pinned')}>
+              <input id="ed_pinned" type="checkbox" ${item.pinned ? 'checked' : ''}>
+              <span>نمایش به‌عنوان خبر/اطلاعیه‌ی ویژه در ابتدای لیست</span>
+            </label>
+            <button type="button" class="tip-badge" ${tipAttr('news.pinned')} aria-label="راهنمای خبر ویژه">؟</button>
+          </div>
         </div>
         <div class="field field--full">
-          <label for="ed_summary">خلاصه‌ی کوتاه (روی کارت)</label>
+          ${renderLabelWithTip('ed_summary', 'خلاصه‌ی کوتاه (روی کارت)', 'news.summary')}
           <textarea id="ed_summary" rows="2" class="textarea">${escapeHtml(item.summary || '')}</textarea>
         </div>
         <div class="field field--full">
-          <label for="ed_body">متن کامل خبر (در پنجره‌ی جزئیات)</label>
+          ${renderLabelWithTip('ed_body', 'متن کامل خبر (در پنجره‌ی جزئیات)', 'news.body')}
           <textarea id="ed_body" rows="5" class="textarea">${escapeHtml(item.body || '')}</textarea>
         </div>
         <div class="field field--full">
-          <label for="ed_link">لینک مرتبط (اختیاری)</label>
+          ${renderLabelWithTip('ed_link', 'لینک مرتبط (اختیاری)', 'news.linkUrl')}
           <input id="ed_link" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.linkUrl || '')}">
         </div>
         ${renderMediaControl({
           fieldId: 'ed_image',
           label: 'تصویر خبر (اختیاری)',
+          tipKey: 'news.image',
           value: item.image || '',
           prefix: 'news',
           maxDim: 1400,
@@ -1154,28 +1177,29 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_name">نام و نام خانوادگی *</label>
+          ${renderLabelWithTip('ed_name', 'نام و نام خانوادگی', 'person.name', true)}
           <input id="ed_name" type="text" class="input" value="${escapeHtml(item.name || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_role">سمت / مقطع</label>
+          ${renderLabelWithTip('ed_role', 'سمت / مقطع', 'person.role')}
           <input id="ed_role" type="text" class="input" value="${escapeHtml(item.role || '')}" placeholder="مثال: سرپرست آزمایشگاه، دانشجوی کارشناسی ارشد">
         </div>
         <div class="field field--full">
-          <label for="ed_focus">حوزه‌ی تخصصی / پژوهش</label>
+          ${renderLabelWithTip('ed_focus', 'حوزه‌ی تخصصی / پژوهش', 'person.focus')}
           <input id="ed_focus" type="text" class="input" value="${escapeHtml(item.focus || '')}" placeholder="مثال: طراحی مکانیک، هوش مصنوعی در بازی، گرافیک">
         </div>
         <div class="field">
-          <label for="ed_email">ایمیل (اختیاری)</label>
+          ${renderLabelWithTip('ed_email', 'ایمیل (اختیاری)', 'person.email')}
           <input id="ed_email" type="email" class="input mono" dir="ltr" value="${escapeHtml(item.email || '')}">
         </div>
         <div class="field">
-          <label for="ed_web">لینک وب‌سایت / گیت‌هاب / لینکدین (اختیاری)</label>
+          ${renderLabelWithTip('ed_web', 'لینک وب‌سایت / گیت‌هاب / لینکدین (اختیاری)', 'person.website')}
           <input id="ed_web" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.website || '')}">
         </div>
         ${renderMediaControl({
           fieldId: 'ed_avatar',
-          label: 'تصویر پرسنلی (اختیاری؛ در صورت خالی بودن، حروف اول نام نمایش داده می‌شود)',
+          label: 'تصویر پرسنلی (اختیاری)',
+          tipKey: 'person.avatar',
           value: item.avatar || '',
           prefix: 'avatar',
           maxDim: 512,
@@ -1188,32 +1212,33 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_name">نام تجهیز یا فضا *</label>
+          ${renderLabelWithTip('ed_name', 'نام تجهیز یا فضا', 'equip.name', true)}
           <input id="ed_name" type="text" class="input" value="${escapeHtml(item.name || '')}" required>
         </div>
         <div class="field">
-          <label for="ed_cat">دسته‌بندی</label>
+          ${renderLabelWithTip('ed_cat', 'دسته‌بندی', 'equip.category')}
           <select id="ed_cat" class="select">
             ${EQUIPMENT_CATEGORIES.map((c) => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="ed_status">وضعیت</label>
+          ${renderLabelWithTip('ed_status', 'وضعیت', 'equip.status')}
           <select id="ed_status" class="select">
             ${EQUIPMENT_STATUSES.map((s) => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="ed_specs">مشخصات فنی کوتاه (اختیاری)</label>
+          ${renderLabelWithTip('ed_specs', 'مشخصات فنی کوتاه (اختیاری)', 'equip.specs')}
           <input id="ed_specs" type="text" class="input" value="${escapeHtml(item.specs || '')}">
         </div>
         <div class="field field--full">
-          <label for="ed_desc">توضیحات</label>
+          ${renderLabelWithTip('ed_desc', 'توضیحات', 'equip.description')}
           <textarea id="ed_desc" rows="3" class="textarea">${escapeHtml(item.description || '')}</textarea>
         </div>
         ${renderMediaControl({
           fieldId: 'ed_image',
           label: 'تصویر تجهیز یا فضا (اختیاری)',
+          tipKey: 'equip.image',
           value: item.image || '',
           prefix: 'equip',
           maxDim: 1200,
@@ -1226,11 +1251,11 @@ function buildEditorFormHtml(type, item) {
     return `
       <div class="form-grid form-grid--2">
         <div class="field">
-          <label for="ed_label">عنوان (مثال: گیت‌هاب، تلگرام، ایتا) *</label>
-          <input id="ed_label" type="text" class="input" value="${escapeHtml(item.label || '')}" required>
+          ${renderLabelWithTip('ed_label', 'عنوان شبکه یا کانال', 'social.label', true)}
+          <input id="ed_label" type="text" class="input" value="${escapeHtml(item.label || '')}" placeholder="مثال: گیت‌هاب، تلگرام، ایتا" required>
         </div>
         <div class="field">
-          <label for="ed_url">لینک کامل *</label>
+          ${renderLabelWithTip('ed_url', 'لینک کامل', 'social.url', true)}
           <input id="ed_url" type="url" class="input mono" dir="ltr" value="${escapeHtml(item.url || '')}" placeholder="https://..." required>
         </div>
       </div>
@@ -1899,6 +1924,7 @@ function bindEvents() {
 }
 
 function init() {
+  initTooltipSystem();
   bindEvents();
 
   const detected = detectRepoFromLocation();
